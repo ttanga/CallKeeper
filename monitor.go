@@ -35,7 +35,7 @@ func(a *App) observe(ctx context.Context,id string,up bool,now float64){
   p:=v.Phones[id]
   if p.Down==nil{return nil}
   if up{
-   if p.Alerted{enqueueNotification(v,fmt.Sprintf("🟢 Восстановлен: %s; %d сек.",label,int(now-*p.Down)))}
+   if p.Alerted{enqueueNotification(v,fmt.Sprintf("🟢 Восстановлен: %s; %s",label,formatDowntime(int64(now-*p.Down))))}
    v.History=append(v.History,HistoryEntry{ID:id,Started:*p.Down,Ended:now})
    delete(v.Phones,id)
   }else if !p.Alerted&&notifyEnabled(*v,id)&&now-*p.Down>=float64(a.delay(*v)){
@@ -72,7 +72,7 @@ func(a *App) Settings(ctx context.Context){
 func(a *App) History(ctx context.Context){
  h:=a.Store.Snapshot().History
  lines:=[]string{}
- for i:=len(h)-1;i>=0&&len(lines)<15;i--{v:=h[i];lines=append(lines,fmt.Sprintf("%s | %s | %d сек.",a.label(v.ID),time.Unix(int64(v.Started),0).Format("2006-01-02 15:04"),int(v.Ended-v.Started)))}
+ for i:=len(h)-1;i>=0&&len(lines)<15;i--{v:=h[i];lines=append(lines,fmt.Sprintf("%s | %s | %s",a.label(v.ID),time.Unix(int64(v.Started),0).Format("2006-01-02 15:04"),formatDowntime(int64(v.Ended-v.Started))))}
  if len(lines)==0{lines=append(lines,"История пуста")}
  a.send(ctx,strings.Join(lines,"\n"),nil)
 }
